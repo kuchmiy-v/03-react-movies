@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import SearchBar from '../SearchBar/SearchBar';
 import MovieGrid from '../MovieGrid/MovieGrid';
 import Loader from '../Loader/Loader';
@@ -37,6 +38,11 @@ export default function App() {
         setLoading(true);
         setError(false);
         const data = await fetchMoviesByQuery(query);
+
+        if (data.length === 0) {
+          toast.error('No movies found for your request.');
+        }
+        
         setMovies(data);
       } catch {
         setError(true);
