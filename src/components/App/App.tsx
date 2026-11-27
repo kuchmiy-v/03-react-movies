@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
+import { Toaster } from 'react-hot-toast';
 import SearchBar from '../SearchBar/SearchBar';
-import MovieList from '../MovieList/MovieList';
+import MovieGrid from '../MovieGrid/MovieGrid';
 import Loader from '../Loader/Loader';
 import ErrorMessage from '../ErrorMessage/ErrorMessage';
 import MovieModal from '../MovieModal/MovieModal';
@@ -13,28 +14,22 @@ export default function App() {
   const [query, setQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
-
-  // Стан для модального вікна
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
-  // Хендлер для передачі запиту з SearchBar
   const handleSearch = (newQuery: string) => {
     setQuery(newQuery);
-    setMovies([]); // Очищаємо попередні результати
+    setMovies([]);
   };
 
-  // Відкриття модалки
   const handleSelectMovie = (movie: Movie) => {
     setSelectedMovie(movie);
   };
 
-  // Закриття модалки
   const handleCloseModal = () => {
     setSelectedMovie(null);
   };
 
   useEffect(() => {
-    // Якщо запит порожній — HTTP-запит не виконуємо
     if (!query) return;
 
     const getMovies = async () => {
@@ -43,8 +38,7 @@ export default function App() {
         setError(false);
         const data = await fetchMoviesByQuery(query);
         setMovies(data);
-      } catch (err) {
-        console.error(err);
+      } catch {
         setError(true);
       } finally {
         setLoading(false);
@@ -56,20 +50,18 @@ export default function App() {
 
   return (
     <div className={css.app}>
+      <Toaster position="top-right" />
       <SearchBar onSubmit={handleSearch} />
 
       {error && <ErrorMessage />}
 
-      {movies.length > 0 && <MovieList movies={movies} onSelectMovie={handleSelectMovie} />}
+      {movies.length > 0 && (
+        <MovieGrid movies={movies} onSelect={handleSelectMovie} />
+      )}
 
       {loading && <Loader />}
 
-      {/* Модальне вікно */}
-      <MovieModal
-        isOpen={Boolean(selectedMovie)}
-        movie={selectedMovie}
-        onClose={handleCloseModal}
-      />
+      <MovieModal movie={selectedMovie} onClose={handleCloseModal} />
     </div>
   );
 }

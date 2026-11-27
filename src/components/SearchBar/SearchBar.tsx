@@ -1,42 +1,29 @@
-import { useState, type ChangeEvent, type SyntheticEvent } from 'react';
+import toast from 'react-hot-toast';
 import css from './SearchBar.module.css';
 
-// 1. Інтерфейс пропсів за схемою Ім’яКомпонентаProps
 interface SearchBarProps {
   onSubmit: (query: string) => void;
 }
 
 export default function SearchBar({ onSubmit }: SearchBarProps) {
-  const [query, setQuery] = useState<string>('');
+  const handleAction = (formData: FormData) => {
+    const query = (formData.get('query') as string)?.trim() || '';
 
-  // Типізація події введення тексту
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
-  };
-
-  // 2. Типізація події сабміту формы
-  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    // Перевірка на порожній ввід
-    if (query.trim() === '') {
-      alert('Please enter a search query!');
+    if (query === '') {
+      toast.error('Please enter your search query.');
       return;
     }
 
-    // Передаємо значення у батьківський компонент App
-    onSubmit(query.trim());
-    setQuery('');
+    onSubmit(query);
   };
 
   return (
     <header className={css.header}>
-      <form onSubmit={handleSubmit} className={css.form}>
+      <form action={handleAction} className={css.form}>
         <input
           type="text"
+          name="query"
           className={css.input}
-          value={query}
-          onChange={handleChange}
           autoComplete="off"
           autoFocus
           placeholder="Search movies..."
